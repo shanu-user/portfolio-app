@@ -1,0 +1,13 @@
+{
+  "name": "sachin-portfolio",
+  "version": "1.0.0",
+  "description": "Sachin Nandanwar — Data Analyst & AI Engineer portfolio",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
