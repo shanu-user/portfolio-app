@@ -139,3 +139,25 @@ document.getElementById("year").textContent = new Date().getFullYear();
 if (window.location.hash.startsWith("#project/")) {
   openProject(window.location.hash.replace("#project/", ""));
 }
+
+/* Profile toggle switch behavior */
+(function(){
+  const toggle = document.getElementById('profile-toggle');
+  const thumb = document.getElementById('toggle-thumb');
+  const optAI = document.getElementById('opt-ai');
+  const optData = document.getElementById('opt-data');
+  if(!toggle) return;
+
+  function setMode(mode){
+    toggle.setAttribute('data-mode', mode);
+    toggle.setAttribute('aria-checked', mode === 'data');
+    optAI.classList.toggle('toggle-active', mode === 'ai');
+    optData.classList.toggle('toggle-active', mode === 'data');
+  }
+
+  toggle.addEventListener('click', function(){
+    const current = toggle.getAttribute('data-mode');
+    setMode(current === 'ai' ? 'data' : 'ai');
+  });
+  setMode('ai');
+})();
