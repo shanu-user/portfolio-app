@@ -1,55 +1,118 @@
 const projects = [
   {
-    id: "ecommerce",
+    id: "delivery-promises",
     category: "Data Analytics",
-    title: "E-commerce Revenue Analysis",
-    description: "An analytical case study exploring revenue trends, customer behaviour and product performance.",
-    tags: ["Python", "SQL", "Power BI"],
-    insight: "Use this space for one verified business insight from your analysis.",
+    mode: "data",
+    title: "Delivery Promises Analytics",
+    description: {
+      ai: "An AI-assisted operations analysis that flags sellers where missed delivery promises overlap with poor customer reviews, surfacing a ranked vendor review queue.",
+      data: "An end-to-end data analytics project identifying where missed delivery promises overlap with poor customer reviews, providing operations teams with an actionable vendor review queue."
+    },
+    tags: ["Python", "MySQL", "Power BI", "Apify", "Excel"],
+    insight: "Analyzed 2,000 orders with a 42% late delivery rate and found a strong negative correlation (-0.61) between late deliveries and review scores; flagged 25 high-risk sellers.",
     kind: "analytics",
     github: "https://github.com/shanu-user"
   },
   {
-    id: "job-market",
+    id: "saas-revenue",
     category: "Data Analytics",
-    title: "Job Market Analysis",
-    description: "A data analysis project exploring role demand, skills and hiring patterns across job listings.",
-    tags: ["Python", "Pandas", "Visualization"],
-    insight: "Add the strongest finding from your collected job-posting dataset.",
+    mode: "data",
+    title: "SaaS Revenue Intelligence",
+    description: {
+      ai: "An LLM-augmented competitive pricing pipeline that scrapes competitor pages, benchmarks plans and features, and recommends launch pricing for an AI agent SaaS platform.",
+      data: "A pre-launch competitive research pipeline that scrapes competitor pricing with Apify, loads it into PostgreSQL, analyzes it with SQL, and builds an Excel dashboard to recommend launch pricing and feature packaging."
+    },
+    tags: ["Python", "PostgreSQL", "Apify", "SQL", "Excel"],
+    insight: "Built a pricing intelligence pipeline for LangSmith and Vellum with 4 core tables, 6 analytical views, and an Excel dashboard for launch-price recommendations.",
     kind: "analytics",
     github: "https://github.com/shanu-user"
   },
   {
-    id: "translation",
+    id: "enterprise-policy-rag",
     category: "AI Engineering",
-    title: "Hindi Regional Language Translation",
-    description: "An NLP experimentation project for Hindi-to-regional-language translation using multilingual models.",
-    tags: ["NLP", "Transformers", "Python"],
-    insight: "Add verified evaluation results such as BLEU, chrF or human review findings.",
+    mode: "ai",
+    title: "Enterprise Policy RAG & Compliance Agent",
+    description: {
+      ai: "An enterprise-grade RAG and conversational compliance assistant that evaluates operational scenarios against corporate IT security, remote work, and data privacy policies using retrieval-augmented generation.",
+      data: "An enterprise RAG compliance agent that retrieves relevant policy clauses from IT security, remote work, and data privacy documents and evaluates operational scenarios against them with traceable citations."
+    },
+    tags: ["Python", "Streamlit", "scikit-learn", "LangChain", "NVIDIA NIM"],
+    insight: "Built a TF-IDF retrieval pipeline over three policy documents (IT security, remote work, data privacy) with an LLM-backed compliance evaluator and Streamlit chat interface, plus deterministic rule-based fallback.",
     kind: "ai",
-    github: "https://github.com/shanu-user"
-  },
-  {
-    id: "llm-assistant",
-    category: "AI Engineering",
-    title: "Local LLM Application",
-    description: "A local-model application exploring inference, prompt workflows and integration with Python.",
-    tags: ["Ollama", "LangChain", "LLMs"],
-    insight: "Describe the actual workflow, model and evaluation approach you implemented.",
-    kind: "ai",
-    github: "https://github.com/shanu-user"
+    github: "https://github.com/shanu-user/Enterprise_Policy_RAG",
+    liveUrl: "https://enterprise-rag-policy.streamlit.app/"
   }
 ];
 
 const categories = { analytics: "Data Analytics", ai: "AI Engineering" };
+let currentMode = "ai";
+let currentFilter = "All";
+let toggleModeLocked = false;
+
+const skills = {
+  ai: [
+    {
+      symbol: "&#10031;",
+      title: "AI & Machine Learning",
+      description: "Building and evaluating models, from classical ML to modern language applications.",
+      tags: ["LLMs", "Prompt Engineering", "RAG", "LangChain", "Ollama", "Transformers"]
+    },
+    {
+      symbol: "&#10031;",
+      title: "AI Engineering & Development",
+      description: "Connecting models with applications, data sources and usable interfaces.",
+      tags: ["Python APIs", "React", "REST APIs", "Docker"]
+    },
+    {
+      symbol: "&#8985;",
+      title: "Data Analytics",
+      description: "Exploring, cleaning and communicating data to support better decisions.",
+      tags: ["Python", "SQL", "Pandas", "Power BI"]
+    },
+    {
+      symbol: "&#8961;",
+      title: "Engineering Workflow",
+      description: "Tools for reproducible development and deployment.",
+      tags: ["Git", "GitHub", "Linux", "CI/CD"]
+    }
+  ],
+  data: [
+    {
+      symbol: "&#8985;",
+      title: "Data Analytics",
+      description: "Exploring, cleaning and communicating data to support better decisions.",
+      tags: ["Python", "SQL", "Pandas", "NumPy", "Power BI", "Tableau", "Excel", "Statistics"]
+    },
+    {
+      symbol: "&#9671;",
+      title: "Machine Learning",
+      description: "Building and evaluating models, from classical ML to modern language applications.",
+      tags: ["Scikit-learn", "Model Evaluation", "Feature Engineering", "NLP"]
+    },
+    {
+      symbol: "&#8961;",
+      title: "Data Engineering",
+      description: "Tools for reproducible development and deployment.",
+      tags: ["Git", "GitHub", "Docker", "Linux", "REST APIs", "MongoDB", "MySQL"]
+    },
+    {
+      symbol: "&#10031;",
+      title: "AI Fundamentals",
+      description: "Connecting models with applications and usable interfaces.",
+      tags: ["LLMs", "Prompt Engineering", "Python", "Transformers"]
+    }
+  ]
+};
 
 const grid = document.getElementById("project-grid");
 const filters = document.querySelectorAll(".project-filters button");
-let currentFilter = "All";
+const skillsGrid = document.getElementById("skills-grid");
 
 function renderProjects() {
   grid.innerHTML = "";
-  const visible = currentFilter === "All" ? projects : projects.filter(p => p.category === currentFilter);
+  const visible = projects.filter(
+    p => p.mode === currentMode && (currentFilter === "All" || p.category === currentFilter)
+  );
   visible.forEach((project, index) => {
     const artIcon = project.kind === "ai" ? "&#10031;" : "&#9669;&#65039;";
     const card = document.createElement("article");
@@ -59,11 +122,11 @@ function renderProjects() {
       <div class="project-card-body">
         <span class="project-index">CASE STUDY / 0${index + 1}</span>
         <h3>${project.title}</h3>
-        <p>${project.description}</p>
+        <p>${project.description[currentMode]}</p>
         <div class="skill-tags">${project.tags.map(t => `<span>${t}</span>`).join("")}</div>
         <blockquote>${project.insight}</blockquote>
         <div class="project-links">
-          <a href="#project/${project.id}" class="case-link">View case study &#8594;</a>
+          ${project.liveUrl ? `<a href="${project.liveUrl}" target="_blank" rel="noopener noreferrer">Live URL &#8594;</a>` : ""}
           <a href="${project.github}" target="_blank" rel="noopener noreferrer">GitHub &#8594;</a>
         </div>
       </div>`;
@@ -85,7 +148,7 @@ function wireCaseLinks() {
 function openProject(id) {
   const project = projects.find(p => p.id === id) || projects[0];
   document.getElementById("detail-title").textContent = project.title;
-  document.getElementById("detail-desc").textContent = project.description;
+  document.getElementById("detail-desc").textContent = project.description[currentMode];
   document.getElementById("detail-visual-title").textContent = project.title;
   document.getElementById("detail-insight").textContent = project.insight;
   document.getElementById("detail-github").href = project.github;
@@ -119,22 +182,43 @@ filters.forEach(btn => {
     filters.forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     currentFilter = btn.textContent;
-    renderProjects();
+    renderAll();
   });
 });
+
+function renderSkills() {
+  skillsGrid.innerHTML = "";
+  const visible = skills[currentMode];
+  visible.forEach((skill, index) => {
+    const card = document.createElement("article");
+    card.className = `skill-card skill-card-${index + 1}`;
+    card.innerHTML = `
+      <div class="skill-card-head"><span class="skill-symbol">${skill.symbol}</span></div>
+      <h3>${skill.title}</h3>
+      <p>${skill.description}</p>
+      <div class="skill-tags">${skill.tags.map(t => `<span>${t}</span>`).join("")}</div>
+    `;
+    skillsGrid.appendChild(card);
+  });
+}
+
+function renderAll() {
+  renderProjects();
+  renderSkills();
+}
 
 // Hash routing: open project detail on #project/<id>, otherwise home
 function onHashChange() {
   if (window.location.hash.startsWith("#project/")) {
     openProject(window.location.hash.replace("#project/", ""));
-  } else {
+  } else if (!toggleModeLocked) {
     showHome();
   }
 }
 window.addEventListener("hashchange", onHashChange);
 
 // initial render
-renderProjects();
+renderAll();
 document.getElementById("year").textContent = new Date().getFullYear();
 if (window.location.hash.startsWith("#project/")) {
   openProject(window.location.hash.replace("#project/", ""));
@@ -153,6 +237,12 @@ if (window.location.hash.startsWith("#project/")) {
     toggle.setAttribute('aria-checked', mode === 'data');
     optAI.classList.toggle('toggle-active', mode === 'ai');
     optData.classList.toggle('toggle-active', mode === 'data');
+    document.body.dataset.mode = mode;
+    currentMode = mode;
+    currentFilter = "All";
+    filters.forEach(b => b.classList.remove("active"));
+    filters[0].classList.add("active");
+    renderAll();
   }
 
   toggle.addEventListener('click', function(){

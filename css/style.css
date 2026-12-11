@@ -11,3 +11,9 @@
 .profile-toggle[data-mode="data"] .toggle-thumb{transform:translateX(50px)}
 .profile-toggle[data-mode="data"] #opt-ai{background:transparent;color:var(--brown)}
 .profile-toggle[data-mode="data"] #opt-data{background:var(--amber);color:#261809}
+
+/* Mode-based content visibility */
+body[data-mode="ai"] .mode-data,
+body[data-mode="data"] .mode-ai { display: none !important; }
+body[data-mode="ai"] .mode-ai,
+body[data-mode="data"] .mode-data { display: block !important; }
