@@ -46,7 +46,6 @@ const projects = [
 
 const categories = { analytics: "Data Analytics", ai: "AI Engineering" };
 let currentMode = "ai";
-let currentFilter = "All";
 let toggleModeLocked = false;
 
 const skills = {
@@ -105,14 +104,11 @@ const skills = {
 };
 
 const grid = document.getElementById("project-grid");
-const filters = document.querySelectorAll(".project-filters button");
 const skillsGrid = document.getElementById("skills-grid");
 
 function renderProjects() {
   grid.innerHTML = "";
-  const visible = projects.filter(
-    p => p.mode === currentMode && (currentFilter === "All" || p.category === currentFilter)
-  );
+  const visible = projects.filter(p => p.mode === currentMode);
   visible.forEach((project, index) => {
     const artIcon = project.kind === "ai" ? "&#10031;" : "&#9669;&#65039;";
     const card = document.createElement("article");
@@ -177,15 +173,6 @@ function showHome() {
   window.scrollTo(0, 0);
 }
 
-filters.forEach(btn => {
-  btn.addEventListener("click", () => {
-    filters.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.textContent;
-    renderAll();
-  });
-});
-
 function renderSkills() {
   skillsGrid.innerHTML = "";
   const visible = skills[currentMode];
@@ -239,9 +226,6 @@ if (window.location.hash.startsWith("#project/")) {
     optData.classList.toggle('toggle-active', mode === 'data');
     document.body.dataset.mode = mode;
     currentMode = mode;
-    currentFilter = "All";
-    filters.forEach(b => b.classList.remove("active"));
-    filters[0].classList.add("active");
     renderAll();
   }
 
