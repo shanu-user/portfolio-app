@@ -219,6 +219,19 @@ if (window.location.hash.startsWith("#project/")) {
   const optData = document.getElementById('opt-data');
   if(!toggle) return;
 
+  const resumeFiles = {
+    ai: {
+      href: 'assets/Sachin-Nandanwar-AI-Resume.pdf',
+      filename: 'Sachin-Nandanwar-AI-Resume.pdf',
+      label: 'AI Engineer resume'
+    },
+    data: {
+      href: 'assets/Sachin-Nandanwar-Data-Resume.pdf',
+      filename: 'Sachin-Nandanwar-Data-Resume.pdf',
+      label: 'Data Analyst resume'
+    }
+  };
+
   function setMode(mode){
     toggle.setAttribute('data-mode', mode);
     toggle.setAttribute('aria-checked', mode === 'data');
@@ -226,6 +239,12 @@ if (window.location.hash.startsWith("#project/")) {
     optData.classList.toggle('toggle-active', mode === 'data');
     document.body.dataset.mode = mode;
     currentMode = mode;
+    const resume = resumeFiles[mode];
+    document.querySelectorAll('.resume-download').forEach(link => {
+      link.href = resume.href;
+      link.download = resume.filename;
+    });
+    document.getElementById('resume-meta').textContent = `PDF · ${resume.label}`;
     renderAll();
   }
 
